@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { App } from '@capacitor/app';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured, fetchUserProfile, saveUserProfile, UserProfile } from '../services/supabase';
 
@@ -20,12 +21,84 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const configured = isSupabaseConfigured();
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const configured = isSupabaseConfigured();
+
+  // Handle Supabase email verification links opened by Android
+useEffect(() => {
+  let active = true;
+
+  const handleDeepLink = async (url: string) => {
+    try {
+      const parsedUrl = new URL(url);
+
+      if (
+        parsedUrl.protocol !== 'com.dharshini.flowstate:' ||
+        parsedUrl.hostname !== 'login-callback'
+      ) {
+        return;
+      }
+
+      const code = parsedUrl.searchParams.get('code');
+
+      if (code) {
+        const { error } = await supabase.auth.exchangeCodeForSession(code);
+
+        if (error) {
+          console.error('Email verification exchange failed:', error.message);
+        } else {
+          console.log('Email verification completed successfully!');
+        }
+      } else {
+        const errorDescription = parsedUrl.searchParams.get('error_description');
+        if (errorDescription) {
+          console.error('Verification error:', errorDescription);
+        }
+      }
+    } catch (error) {
+      console.error('Deep link handling failed:', error);
+    }
+  };
+
+  let listenerHandle: { remove: () => Promise<void> } | undefined;
+
+  const setupListener = async () => {
+    try {
+      const handle = await App.addListener('appUrlOpen', ({ url }) => {
+        if (active) {
+          void handleDeepLink(url);
+        }
+      });
+
+      if (!active) {
+        await handle.remove();
+        return;
+      }
+
+      listenerHandle = handle;
+
+      // Handle links that launched the app from a closed state
+      const launch = await App.getLaunchUrl();
+
+      if (active && launch?.url) {
+        await handleDeepLink(launch.url);
+      }
+    } catch (error) {
+      console.error('Could not initialize deep link listener:', error);
+    }
+  };
+
+  void setupListener();
+
+  return () => {
+    active = false;
+    void listenerHandle?.remove();
+  };
+}, []);
 
   // Load initial session
   useEffect(() => {
@@ -106,12 +179,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         email,
         password,
         options: {
-          data: {
-            full_name: fullName.trim(),
-            display_name: fullName.trim().split(' ')[0],
-            onboarding_completed: false,
-          },
-        },
+  emailRedirectTo: 'com.dharshini.flowstate://login-callback',
+  data: {
+    full_name: fullName.trim(),
+    display_name: fullName.trim().split(' ')[0],
+    onboarding_completed: false,
+  },
+},
       });
 
       if (error) {
