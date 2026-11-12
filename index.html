@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>FlowState — Personal Productivity & Study Planner</title>
+    <meta name="description" content="Personal productivity and study operating system for tasks, focus timers, study timetables, courses, coding practice, and academic CGPA." />
+    <meta property="og:title" content="FlowState — Personal Productivity & Study Planner" />
+    <meta property="og:description" content="Personal productivity and study operating system for tasks, focus timers, study timetables, courses, coding practice, and academic CGPA." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#090d12" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  </head>
+  <body class="antialiased selection:bg-emerald-500/20 selection:text-emerald-600 dark:selection:text-emerald-300">
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('flowstate_theme') || 'dark';
+          var isDark = saved === 'dark' || saved === 'dark-default' || saved === 'oled' || saved === 'charcoal' ||
+            (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

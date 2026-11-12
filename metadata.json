@@ -1,0 +1,6 @@
+{
+  "name": "FlowState",
+  "description": "Personal productivity and study operating system for tasks, focus timers, study timetables, courses, coding practice, and academic CGPA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
